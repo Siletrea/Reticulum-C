@@ -1,5 +1,0 @@
-export PATH="/opt/devkitpro/devkitARM/bin:$PATH"
-
-which arm-none-eabi-gcc
-
-cd /d/Desktop/Reticulum-C
