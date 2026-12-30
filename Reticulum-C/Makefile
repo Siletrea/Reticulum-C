@@ -1,19 +1,41 @@
 
-CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -Werror -Iinclude
+DEVKITPRO ?= /opt/devkitpro
+DEVKITARM ?= $(DEVKITPRO)/devkitARM
+PORTLIBS  ?= $(DEVKITPRO)/portlibs/3ds
 
-CORE = src/core/rns_bytes.c
-TEST = tests/test_bytes.c
+CC = $(DEVKITARM)/bin/arm-none-eabi-gcc
 
-all: test_bytes
+CFLAGS = -std=c11 -Wall -Wextra -Werror \
+         -march=armv6k -mtune=mpcore \
+         -mfloat-abi=hard -mtp=soft \
+         -Iinclude -I$(PORTLIBS)/include
 
-test_bytes: $(CORE) $(TEST)
-	$(CC) $(CFLAGS) $(CORE) $(TEST) -o test_bytes
+SOURCES = \
+    src/core/rns_bytes.c \
+    src/crypto/rns_sha256.c \
+    src/crypto/rns_kdf.c \
+    src/protocol/rns_packet.c
 
-test: test_bytes
-	./test_bytes
+TESTS = \
+    tests/test_bytes.c \
+    tests/test_sha256.c \
+    tests/test_kdf.c \
+    tests/test_packet.c \
+    tests/test_mbedtls.c
+
+OBJECTS = $(patsubst %.c,build/%.o,$(SOURCES) $(TESTS))
+
+all: $(OBJECTS)
+
+build/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+test: all
+	@echo "All source and test files compiled successfully."
+	@echo "Runtime testing requires a 3DS homebrew test executable."
 
 clean:
-	rm -f test_bytes
+	rm -rf build
 
 .PHONY: all test clean
